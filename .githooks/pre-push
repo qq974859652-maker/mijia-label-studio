@@ -1,0 +1,32 @@
+#!/usr/bin/env python
+"""Check that the English README was reviewed against the Chinese version being pushed."""
+import hashlib
+import re
+import subprocess
+import sys
+
+
+def check(commit):
+    def read(name):
+        result = subprocess.run(
+            ["git", "cat-file", "blob", f"{commit}:{name}"], capture_output=True
+        )
+        if result.returncode or not result.stdout.strip():
+            raise SystemExit(f"Missing or empty {name} in {commit}. Include both READMEs before pushing.")
+        return result.stdout.replace(b"\r\n", b"\n")
+
+    digest = hashlib.sha256(read("README.md")).hexdigest()
+    english = read("README.en.md")
+    stamps = re.findall(rb"^<!-- zh-source-sha256: ([0-9a-f]{64}) -->$", english, re.MULTILINE)
+    if stamps != [digest.encode("ascii")]:
+        raise SystemExit(
+            "Update README.en.md to match README.md, then set its source marker to:\n"
+            f"<!-- zh-source-sha256: {digest} -->"
+        )
+
+
+if __name__ == "__main__":
+    for line in sys.stdin.buffer:
+        _, new_oid, remote_ref, _ = line.split()
+        if remote_ref.startswith(b"refs/heads/") and new_oid.strip(b"0"):
+            check(new_oid.decode("ascii"))
