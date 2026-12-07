@@ -23,6 +23,10 @@
 
 开发运行仍可在安装了 `requirements.txt` 的兼容 Python 环境中执行 `python -B server.py`。维护者可在 Windows x64 的 Python 3.12 环境中运行 `python build_runtime.py` 重新生成运行包；下载依赖困难时加 `--index-url https://pypi.tuna.tsinghua.edu.cn/simple`。构建脚本打包本机 Python 的解释器、标准库和完整依赖，使用隔离搜索路径，并验证原生依赖和离线协议后打包；运行包保留 Python 与各依赖许可证。分发时同时更新运行 ZIP 和对应 SHA256 文件。
 
+**界面语言 / Language**　项目主页和编辑器右上角都可以切换「简体中文」和「English」。设置会保存在当前浏览器，切换后可以继续编辑同一张画板。标签文字、已有项目名称和二维码内容会保留原文。
+
+To use Label Studio in English, choose **English** in the top-right corner of the project home or editor. Your preference is saved in this browser.
+
 ## 项目主页与多画板
 
 打开工具先进入项目主页，按最近编辑时间查看项目的名称、预览和画板数量，再选择继续编辑或新建项目。项目支持重命名、复制、删除及导出备份。旧版本的单张自动草稿会迁移成一个项目，原浏览器草稿保留；迁移失败或原稿损坏会提示，不以空白内容覆盖旧数据。

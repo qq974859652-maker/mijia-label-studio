@@ -5,14 +5,14 @@ const boardHistory=new Map();
 function currentBoardToken(){return `${currentProject?.id||''}/${activeBoardId||''}/${boardEpoch}`;}
 function isCurrentBoardToken(token){return token===currentBoardToken()&&!!currentProject;}
 async function runBoardOperation(action) {
-  if(boardBusy)throw Error('正在切换画板，请稍候');
-  if(loading)throw Error('画板正在载入，请稍候');
-  if(printing)throw Error('打印任务进行中，请等待完成后再切换项目或画板');
+  if(boardBusy)throw Error(tr('正在切换画板，请稍候','Switching artboards. Please wait.'));
+  if(loading)throw Error(tr('画板正在载入，请稍候','Loading the artboard. Please wait.'));
+  if(printing)throw Error(tr('打印任务进行中，请等待完成后再切换项目或画板','Wait for the print job to finish before switching projects or artboards.'));
   finishTextEditing();
   boardBusy=true;boardEpoch++;$('editor-shell').inert=true;
   try{return await action();}finally{boardBusy=false;$('editor-shell').inert=false;}
 }
-function blankLabelDocument(name='空白画板'){return {format:'mijia-label-studio',version:1,name,length:10,lengthMode:'auto',padding:2,canvas:{version:'5.3.0',background:'#ffffff',objects:[]}};}
+function blankLabelDocument(name=tr('空白画板','Blank artboard')){return {format:'mijia-label-studio',version:1,name,length:10,lengthMode:'auto',padding:2,canvas:{version:'5.3.0',background:'#ffffff',objects:[]}};}
 function makeArtboard(document){const doc=structuredClone(document);return {id:crypto.randomUUID(),name:doc.name,document:doc,thumbnail:''};}
 async function createBlankArtboard(name) {
   const document=blankLabelDocument(name),objects=[];
@@ -28,7 +28,7 @@ function resetBoardDialogs() {
   filamentMaterialTarget=null;filamentBarcodeTarget=null;
 }
 async function displayArtboard(id) {
-  const board=currentProject.boards.find(item=>item.id===id);if(!board)throw Error('画板不存在');
+  const board=currentProject.boards.find(item=>item.id===id);if(!board)throw Error(tr('画板不存在','Artboard not found'));
   const previous={id:activeBoardId,projectActiveId:currentProject.activeBoardId,history:history.slice(),historyIndex,zoom,length:lengthMM,auto:autoLength,padding:lengthPadding,title:$('doc-title').value,objects:canvas.getObjects().slice()};
   try {
   resetBoardDialogs();activeBoardId=id;currentProject.activeBoardId=id;
@@ -52,9 +52,9 @@ async function activateArtboard(id) {
 }
 async function addArtboard(document=null) {
   return runBoardOperation(async()=>{
-    if(!currentProject)throw Error('请先新建或打开项目');if(currentProject.boards.length>=50)throw Error('每个项目最多 50 张画板');
+    if(!currentProject)throw Error(tr('请先新建或打开项目','Create or open a project first.'));if(currentProject.boards.length>=50)throw Error(tr('每个项目最多 50 张画板','Each project can have up to 50 artboards.'));
     await flushProjectSave();rememberActiveBoardHistory();
-    const board=document?makeArtboard(validateDocument(document)):await createBlankArtboard(`画板 ${currentProject.boards.length+1}`);
+    const board=document?makeArtboard(validateDocument(document)):await createBlankArtboard(tr('画板 {0}','Artboard {0}',currentProject.boards.length+1));
     await validateLabelImages(board.document);board.thumbnail=await horizontalPNG(board.document);
     currentProject.boards.push(board);
     try{await displayArtboard(board.id);fit();}catch(error){currentProject.boards=currentProject.boards.filter(item=>item.id!==board.id);renderArtboards();update();throw error;}
@@ -64,11 +64,11 @@ async function addArtboard(document=null) {
 async function duplicateArtboard(id) {
   const original=currentProject?.boards.find(item=>item.id===id);if(!original)return;
   if(id===activeBoardId)captureActiveBoard();
-  const copy=structuredClone(original.document);copy.name=(original.name+' 副本').slice(0,60);return addArtboard(copy);
+  const copy=structuredClone(original.document);copy.name=(original.name+tr(' 副本',' (copy)')).slice(0,60);return addArtboard(copy);
 }
 async function deleteArtboard(id) {
-  if(currentProject.boards.length===1){toast('项目至少保留一张画板。如需移除全部内容，可回主页删除项目。');return;}
-  const board=currentProject.boards.find(item=>item.id===id);if(!board||!confirm(`删除画板“${board.name}”？其他画板会保留。`))return;
+  if(currentProject.boards.length===1){toast(tr('项目至少保留一张画板。如需移除全部内容，可回主页删除项目。','Keep at least one artboard. To remove everything, delete the project from Projects.'));return;}
+  const board=currentProject.boards.find(item=>item.id===id);if(!board||!confirm(tr('删除画板“{0}”？其他画板会保留。','Delete the artboard “{0}”? The other artboards will be kept.',board.name)))return;
   return runBoardOperation(async()=>{
     await flushProjectSave();const previous=currentProject.boards.slice();currentProject.boards=currentProject.boards.filter(item=>item.id!==id);
     try{if(id===activeBoardId)await displayArtboard(currentProject.boards[0].id);else renderArtboards();}
@@ -78,7 +78,7 @@ async function deleteArtboard(id) {
   });
 }
 async function renameArtboard(id) {
-  const board=currentProject.boards.find(item=>item.id===id),value=prompt('画板名称',board.name);if(value===null)return;
+  const board=currentProject.boards.find(item=>item.id===id),value=prompt(tr('画板名称','Artboard name'),board.name);if(value===null)return;
   const name=projectName(value);
   if(id===activeBoardId){$('doc-title').value=name;commit();}else{board.name=name;board.document.name=name;renderArtboards();queueProjectSave(true);}
 }
@@ -89,20 +89,21 @@ function renderArtboards() {
     const active=board.id===activeBoardId,card=document.createElement('article');card.className='artboard-card'+(active?' active':'');card.dataset.boardId=board.id;
     const header=document.createElement('div');header.className='artboard-heading';
     const name=document.createElement('button');name.className='artboard-name';name.dataset.boardAction='activate';name.textContent=board.name;name.onclick=()=>projectAction(()=>activateArtboard(board.id));header.append(name);
-    const badge=document.createElement('span');badge.className='artboard-badge';badge.textContent=active?'编辑中':'画板';header.append(badge);
+    const badge=document.createElement('span');badge.className='artboard-badge';badge.textContent=active?tr('编辑中','Editing'):tr('画板','Artboard');header.append(badge);
     const menu=document.createElement('div');menu.className='artboard-actions';
-    for(const [action,label] of [['rename','重命名'],['duplicate','复制'],['delete','删除']]){const button=document.createElement('button');button.textContent=label;button.dataset.boardAction=action;button.onclick=()=>projectAction(()=>action==='rename'?renameArtboard(board.id):action==='duplicate'?duplicateArtboard(board.id):deleteArtboard(board.id));menu.append(button);}
+    for(const [action,label] of [['rename',tr('重命名','Rename')],['duplicate',tr('复制','Duplicate')],['delete',tr('删除','Delete')]]){const button=document.createElement('button');button.textContent=label;button.dataset.boardAction=action;button.onclick=()=>projectAction(()=>action==='rename'?renameArtboard(board.id):action==='duplicate'?duplicateArtboard(board.id):deleteArtboard(board.id));menu.append(button);}
     const stage=document.createElement('div');stage.className='artboard-stage';
     if(active)stage.append(paper);
-    else{stage.classList.add('artboard-inactive');const preview=document.createElement('div');preview.className='artboard-preview-paper';const img=document.createElement('img');img.alt=board.name+'的预览';if(board.thumbnail)img.src=board.thumbnail;preview.append(img);stage.append(preview);stage.onclick=()=>projectAction(()=>activateArtboard(board.id));}
-    const footer=document.createElement('div');footer.className='artboard-footer';footer.textContent=`${board.document.length} × 15 mm${active?' · 打印与 PNG 仅此画板':' · 点击进入编辑'}`;
+    else{stage.classList.add('artboard-inactive');const preview=document.createElement('div');preview.className='artboard-preview-paper';const img=document.createElement('img');img.alt=tr('{0}的预览','Preview of {0}',board.name);if(board.thumbnail)img.src=board.thumbnail;preview.append(img);stage.append(preview);stage.onclick=()=>projectAction(()=>activateArtboard(board.id));}
+    const footer=document.createElement('div');footer.className='artboard-footer';footer.textContent=`${board.document.length} × 15 mm${active?tr(' · 打印与 PNG 仅此画板',' · Print and export this artboard only'):tr(' · 点击进入编辑',' · Click to edit')}`;
     card.append(header,menu,stage,footer);fragment.append(card);
   }
   list.replaceChildren(fragment);refreshArtboardChrome();requestAnimationFrame(()=>canvas.calcOffset());
 }
+function artboardCount(count) { return tr('{0} 张画板',count===1?'{0} artboard':'{0} artboards',count); }
 function refreshArtboardChrome() {
   if(!currentProject)return;
-  $('artboard-count').textContent=`${currentProject.boards.length} 张画板`;
+  $('artboard-count').textContent=artboardCount(currentProject.boards.length);
   let longest=lengthMM;
   for(const board of currentProject.boards){
     longest=Math.max(longest,board.id===activeBoardId?lengthMM:board.document.length);
@@ -112,6 +113,6 @@ function refreshArtboardChrome() {
   $('artboards').style.minWidth=`${Math.max(310,Math.round(longest*MM*zoom)+94)}px`;
   const card=document.querySelector('.artboard-card.active');if(!card)return;
   card.querySelector('.artboard-name').textContent=$('doc-title').value;
-  card.querySelector('.artboard-footer').textContent=`${lengthMM} × 15 mm · 打印与 PNG 仅此画板`;
+  card.querySelector('.artboard-footer').textContent=tr('{0} × 15 mm · 打印与 PNG 仅此画板','{0} × 15 mm · Print and export this artboard only',lengthMM);
 }
 function updateArtboardThumbnail(board){const card=document.querySelector(`[data-board-id="${CSS.escape(board.id)}"]`);if(card&&!card.classList.contains('active')){const img=card.querySelector('img');if(img)img.src=board.thumbnail;}}

@@ -6,7 +6,8 @@ function validateTimeModule(value) {
       !['Asia/Shanghai','local'].includes(value.timezone) ||
       !Number.isInteger(value.offsetDays) || Math.abs(value.offsetDays) > 36500 ||
       typeof value.prefix !== 'string' || value.prefix.length > 40 ||
-      typeof value.suffix !== 'string' || value.suffix.length > 40) throw Error('时间组件格式无效');
+      typeof value.suffix !== 'string' || value.suffix.length > 40 ||
+      (value.weekdayLocale !== undefined && !['zh-CN','en'].includes(value.weekdayLocale))) throw Error(tr('时间组件格式无效','Invalid time field format.'));
 }
 function formatTimeModule(config, at = new Date()) {
   validateTimeModule(config);
@@ -18,7 +19,9 @@ function formatTimeModule(config, at = new Date()) {
   // Calendar-day offset, so date labels remain correct across month/year and DST boundaries.
   const civil=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+config.offsetDays));
   const pad=n=>String(n).padStart(2,'0');
-  const values={YYYY:String(civil.getUTCFullYear()),MM:pad(civil.getUTCMonth()+1),DD:pad(civil.getUTCDate()),HH:p.hour,mm:p.minute,ss:p.second,ddd:'周'+'日一二三四五六'[civil.getUTCDay()]};
+  const day=civil.getUTCDay();
+  const weekday=config.weekdayLocale==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][day]:'周'+'日一二三四五六'[day];
+  const values={YYYY:String(civil.getUTCFullYear()),MM:pad(civil.getUTCMonth()+1),DD:pad(civil.getUTCDate()),HH:p.hour,mm:p.minute,ss:p.second,ddd:weekday};
   return config.prefix+config.format.replace(/YYYY|ddd|MM|DD|HH|mm|ss/g,token=>values[token])+config.suffix;
 }
 function hasTimeModules(objects) {return objects.some(o=>o.timeModule || (o.objects && hasTimeModules(o.objects)));}
@@ -41,7 +44,7 @@ function restoreObjectState(objects) {
 }
 function addTimeModule(kind='datetime') {
   assertFontsReady();
-  const config={format:kind==='time'?'HH:mm:ss':kind==='datetime'?'YYYY-MM-DD HH:mm:ss':'YYYY-MM-DD',prefix:kind==='offset'?'到期：':'',suffix:'',timezone:'Asia/Shanghai',offsetDays:kind==='offset'?7:0};
+  const config={format:kind==='time'?'HH:mm:ss':kind==='datetime'?'YYYY-MM-DD HH:mm:ss':'YYYY-MM-DD',prefix:kind==='offset'?tr('到期：','Due: '):'',suffix:'',timezone:'Asia/Shanghai',offsetDays:kind==='offset'?7:0,weekdayLocale:uiLanguage()};
   const object=new fabric.IText(formatTimeModule(config),{left:16,top:32,fontFamily:'LabelSans',fontSize:18,fill:'#111111',timeModule:config,editable:false,labelName:'动态时间'});
   addObject(object);
 }
@@ -50,9 +53,9 @@ function refreshTimeProperties() {
   $('time-properties').hidden=!config;
   $('prop-text').disabled=!!config;
   if(!config)return;
-  $('object-type').textContent='动态时间';
+  $('object-type').textContent=tr('动态时间','Dynamic time');
   for(const [id,key] of [['time-format','format'],['time-prefix','prefix'],['time-suffix','suffix'],['time-zone','timezone'],['time-offset','offsetDays']])$(id).value=config[key];
-  $('time-example').textContent='示例：'+formatTimeModule(config);
+  $('time-example').textContent=tr('示例：{0}','Example: {0}',formatTimeModule(config));
   $('time-properties').querySelectorAll('input,select,button').forEach(input=>input.disabled=!!o.lockMovementX);
 }
 function initTimeModules() {
@@ -60,13 +63,13 @@ function initTimeModules() {
   for(const id of ['time-format','time-prefix','time-suffix','time-zone','time-offset'])$(id).addEventListener('change',()=>{
     const o=canvas.getActiveObject();if(!o?.timeModule||o.lockMovementX)return;
     try {
-      const config={format:$('time-format').value,prefix:$('time-prefix').value,suffix:$('time-suffix').value,timezone:$('time-zone').value,offsetDays:Number($('time-offset').value)};
+      const config={...o.timeModule,format:$('time-format').value,prefix:$('time-prefix').value,suffix:$('time-suffix').value,timezone:$('time-zone').value,offsetDays:Number($('time-offset').value)};
       validateTimeModule(config);o.set({timeModule:config,text:formatTimeModule(config)});o.setCoords();canvas.requestRenderAll();commit();
     }catch(e){toast(e.message);refreshTimeProperties();}
   });
   $('time-freeze').onclick=()=>{
     const o=canvas.getActiveObject();if(!o?.timeModule||o.lockMovementX)return;
     o.set({text:formatTimeModule(o.timeModule),editable:true,labelName:'固定时间'});delete o.timeModule;
-    o.setCoords();canvas.requestRenderAll();commit();toast('已转为普通文字，后续打印不再更新时间');
+    o.setCoords();canvas.requestRenderAll();commit();toast(tr('已转为普通文字，后续打印不再更新时间','Converted to plain text. The printed time is now fixed.'));
   };
 }

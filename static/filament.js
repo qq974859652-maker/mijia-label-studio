@@ -77,7 +77,7 @@ function setFilamentColorText(object,value,layout=captureFilamentColorLayout(obj
     if(object.width<=layout.width+.01&&object.height<=layout.height+.01&&(!best||object.fontSize>best.fontSize))best={text:candidate,fontSize:object.fontSize,lineHeight:1.05};
   }
   object.set(old);
-  if(!best){object._filamentColorDraft=value;object._filamentColorError=(english?'已查到 '+text+'。':'')+'未应用到画板：颜色文字超出此栏空间。可用颜色栏较宽的「拓竹原包装参考」模板，或手填较短的双语名称。';throw Error(object._filamentColorError);}
+  if(!best){object._filamentColorDraft=value;object._filamentColorError=(english?'已查到 '+text+'。':'')+'未应用到画板：颜色文字超出此栏空间。可用颜色栏较宽的「拓竹原包装参考」模板，或手填较短的双语名称。';throw Error(deviceMessage(object._filamentColorError));}
   object.set(best);object.filamentColorLayout={...layout};delete object._filamentColorDraft;delete object._filamentColorError;object.setCoords();
   for(let parent=object.group;parent;parent=parent.group)parent.dirty=true;
 }
@@ -96,19 +96,19 @@ function filamentLocked(object) {
   return false;
 }
 function validateFilamentObject(object) {
-  if(object.filamentId!==undefined && (typeof object.filamentId!=='string'||!object.filamentId||object.filamentId.length>100))throw Error('耗材组件标识无效');
-  if(object.filamentField!==undefined && (!Object.hasOwn(FILAMENT_FIELD_LABELS,object.filamentField)||!['i-text','text','textbox'].includes(object.type)||!object.filamentId))throw Error('耗材字段无效');
-  if(object.filamentMaxWidth!==undefined && (typeof object.filamentMaxWidth!=='number'||!Number.isFinite(object.filamentMaxWidth)||object.filamentMaxWidth<1||object.filamentMaxWidth>1200))throw Error('耗材字段预留宽度无效');
-  if(object.filamentColorLayout!==undefined){const layout=object.filamentColorLayout;if(!layout||typeof layout!=='object'||Array.isArray(layout)||Object.entries({width:1200,height:96,fontSize:200}).some(([key,max])=>typeof layout[key]!=='number'||!Number.isFinite(layout[key])||layout[key]<=0||layout[key]>max))throw Error('颜色栏布局尺寸无效');}
-  if(object.filamentTechnicalType!==undefined && (typeof object.filamentTechnicalType!=='string'||object.filamentTechnicalType.length>200))throw Error('耗材技术参数来源无效');
+  if(object.filamentId!==undefined && (typeof object.filamentId!=='string'||!object.filamentId||object.filamentId.length>100))throw Error(t('耗材组件标识无效'));
+  if(object.filamentField!==undefined && (!Object.hasOwn(FILAMENT_FIELD_LABELS,object.filamentField)||!['i-text','text','textbox'].includes(object.type)||!object.filamentId))throw Error(t('耗材字段无效'));
+  if(object.filamentMaxWidth!==undefined && (typeof object.filamentMaxWidth!=='number'||!Number.isFinite(object.filamentMaxWidth)||object.filamentMaxWidth<1||object.filamentMaxWidth>1200))throw Error(t('耗材字段预留宽度无效'));
+  if(object.filamentColorLayout!==undefined){const layout=object.filamentColorLayout;if(!layout||typeof layout!=='object'||Array.isArray(layout)||Object.entries({width:1200,height:96,fontSize:200}).some(([key,max])=>typeof layout[key]!=='number'||!Number.isFinite(layout[key])||layout[key]<=0||layout[key]>max))throw Error(t('颜色栏布局尺寸无效'));}
+  if(object.filamentTechnicalType!==undefined && (typeof object.filamentTechnicalType!=='string'||object.filamentTechnicalType.length>200))throw Error(t('耗材技术参数来源无效'));
   if(object.filamentBarcode!==undefined) {
     const data=object.filamentBarcode;
-    if(object.type!=='image'||!object.filamentId||!data||typeof data!=='object'||Array.isArray(data)||typeof data.ean!=='string'||(data.ean&&!/^\d{13}$/.test(data.ean)))throw Error('耗材条码格式无效');
-    if(data.previousEan!==undefined && (typeof data.previousEan!=='string'||!/^\d{13}$/.test(data.previousEan)))throw Error('待确认条码无效');
-    if(data.autoMatchKey!==undefined&&(typeof data.autoMatchKey!=='string'||data.autoMatchKey.length>2000))throw Error('条码自动匹配记录无效');
-    if(!data.identity||typeof data.identity!=='object'||Array.isArray(data.identity))throw Error('条码商品身份无效');
-    if(Object.keys(data.identity).length>16||Object.values(data.identity).some(value=>typeof value!=='string'||value.length>200))throw Error('条码商品身份字段过长');
-    for(const key of FILAMENT_IDENTITY_FIELDS)if(data.identity[key]!==undefined&&typeof data.identity[key]!=='string')throw Error('条码商品身份无效');
+    if(object.type!=='image'||!object.filamentId||!data||typeof data!=='object'||Array.isArray(data)||typeof data.ean!=='string'||(data.ean&&!/^\d{13}$/.test(data.ean)))throw Error(t('耗材条码格式无效'));
+    if(data.previousEan!==undefined && (typeof data.previousEan!=='string'||!/^\d{13}$/.test(data.previousEan)))throw Error(t('待确认条码无效'));
+    if(data.autoMatchKey!==undefined&&(typeof data.autoMatchKey!=='string'||data.autoMatchKey.length>2000))throw Error(t('条码自动匹配记录无效'));
+    if(!data.identity||typeof data.identity!=='object'||Array.isArray(data.identity))throw Error(t('条码商品身份无效'));
+    if(Object.keys(data.identity).length>16||Object.values(data.identity).some(value=>typeof value!=='string'||value.length>200))throw Error(t('条码商品身份字段过长'));
+    for(const key of FILAMENT_IDENTITY_FIELDS)if(data.identity[key]!==undefined&&typeof data.identity[key]!=='string')throw Error(t('条码商品身份无效'));
   }
 }
 function filamentFieldsFor(object,objects=canvas.getObjects()) {
@@ -250,7 +250,7 @@ function syncFilamentBarcodes(objects,{invalidate=true,notify=false,allowAutoMat
     const transform=object.calcTransformMatrix(),sx=Math.hypot(transform[0],transform[1]),sy=Math.hypot(transform[2],transform[3]);
     if(Math.abs(sx-1)>.001||Math.abs(sy-1)>.001||Math.abs(transform[1])>.001||Math.abs(transform[2])>.001||transform[0]<0||transform[3]<0)issues.push('条码尺寸或角度已改变，请恢复原尺寸和水平放置后打印');
   }
-  if(notify&&resetTechnical)toast('材料已变，直径、喷嘴和烘干字段已保留为“待填写”，请按新耗材包装填写。');
+  if(notify&&resetTechnical)toast(t('材料已变，直径、喷嘴和烘干字段已保留为“待填写”，请按新耗材包装填写。'));
   return [...new Set(issues)];
 }
 function remapFilamentIds(objects) {
@@ -265,16 +265,16 @@ function refreshFilamentProperties() {
   const object=canvas.getActiveObject(),type=isFilamentType(object),barcode=findFilamentBarcode(object);
   $('filament-color-lookup').hidden=!isFilamentColor(object);
   $('filament-color-search').disabled=!isFilamentColor(object)||filamentLocked(object);
-  $('filament-color-error').textContent=isFilamentColor(object)?object._filamentColorError||'':'';
+  $('filament-color-error').textContent=isFilamentColor(object)?deviceMessage(object._filamentColorError)||'':'';
   $('filament-properties').hidden=!type&&!barcode;
   $('filament-material-open').hidden=!type;$('filament-material-open').disabled=!type||filamentLocked(object);
   $('filament-barcode-open').hidden=!barcode;$('filament-barcode-open').disabled=!barcode||filamentLocked(barcode);
   $('filament-remove-code').hidden=!barcode;$('filament-remove-code').disabled=!barcode||filamentLocked(barcode);
-  $('filament-selected-note').textContent=barcode?filamentBarcodeState(barcode,canvas.getObjects()).message:'';
+  $('filament-selected-note').textContent=barcode?deviceMessage(filamentBarcodeState(barcode,canvas.getObjects()).message):'';
   const summary=filamentOutputSummary(canvas.getObjects());
-  $('filament-barcode-open').textContent=barcode&&filamentBarcodeState(barcode,canvas.getObjects()).mode==='ean'?'核对原包装 EAN':'绑定原包装 EAN（可选）';
+  $('filament-barcode-open').textContent=barcode&&filamentBarcodeState(barcode,canvas.getObjects()).mode==='ean'?t('核对原包装 EAN'):t('绑定原包装 EAN（可选）');
   const pending=filamentLeaves(canvas.getObjects()).filter(item=>Object.hasOwn(FILAMENT_TECHNICAL_PLACEHOLDERS,item.filamentField)&&item.text===FILAMENT_TECHNICAL_PLACEHOLDERS[item.filamentField]);
-  $('filament-status').textContent=[summary.info?`${summary.info} 个资料二维码自动跟随六项信息，使用普通手机扫码；Handy 商品识别需原包装 EAN。`:'',summary.errors.length?`${summary.errors.length} 个资料码无法生成，请缩短内容或补齐字段后打印。`:'',pending.length?`${pending.length} 项技术参数待填写，可选中对应文字后编辑。`:''].filter(Boolean).join(' ');
+  $('filament-status').textContent=[summary.info?tr('{0} 个资料二维码自动跟随六项信息，使用普通手机扫码；Handy 商品识别需原包装 EAN。','Info QR codes: {0}. Scan with a phone to read the six fields. Handy product lookup requires the package EAN.',summary.info):'',summary.errors.length?tr('{0} 个资料码无法生成，请缩短内容或补齐字段后打印。','Invalid info codes: {0}. Shorten or complete the filament fields before printing.',summary.errors.length):'',pending.length?tr('{0} 项技术参数待填写，可选中对应文字后编辑。','Specifications to fill in: {0}. Select a field to edit.',pending.length):''].filter(Boolean).join(' ');
 }
 function openFilamentMaterial(object=canvas.getActiveObject()) {
   if(!isFilamentType(object)||filamentLocked(object)||loading||printing)return;
@@ -284,20 +284,20 @@ function openFilamentMaterial(object=canvas.getActiveObject()) {
 }
 function renderFilamentMaterials() {
   const query=$('filament-material-search').value.trim().toLowerCase(),list=$('filament-material-results');list.replaceChildren();
-  for(const [name,description] of FILAMENT_MATERIALS.filter(item=>item.join(' ').toLowerCase().includes(query))) {
+  for(const [name,description] of FILAMENT_MATERIALS.filter(([name,description])=>[name,description,t(description)].join(' ').toLowerCase().includes(query))) {
     const button=document.createElement('button'),strong=document.createElement('strong'),small=document.createElement('small');
-    strong.textContent=name;small.textContent=description;button.append(strong,small);button.onclick=()=>chooseFilamentMaterial(name);list.append(button);
+    strong.textContent=name;small.textContent=t(description);button.append(strong,small);button.onclick=()=>chooseFilamentMaterial(name);list.append(button);
   }
-  if(!list.childElementCount){const note=document.createElement('p');note.className='muted';note.textContent='没有匹配项，可在下方输入自定义材料。';list.append(note);}
+  if(!list.childElementCount){const note=document.createElement('p');note.className='muted';note.textContent=t('没有匹配项，可在下方输入自定义材料。');list.append(note);}
 }
 function chooseFilamentMaterial(value) {
   const object=filamentMaterialTarget;
   if(!object||filamentLocked(object)||!filamentLeaves(canvas.getObjects()).includes(object))return;
-  const text=value.trim();if(!text||text.length>60){$('filament-material-error').textContent='材料名称需要 1～60 个字符';return;}
+  const text=value.trim();if(!text||text.length>60){$('filament-material-error').textContent=t('材料名称需要 1～60 个字符');return;}
   const previous={text:object.text,fontSize:object.fontSize},oldBudget=object.filamentMaxWidth;
   if(!object.filamentMaxWidth)object.filamentMaxWidth=Math.max(1,object.width);
   object.set('text',text);fitFilamentType(object);
-  if(object.filamentMaxWidth&&object.width>object.filamentMaxWidth+.01){object.set(previous);if(oldBudget===undefined)delete object.filamentMaxWidth;$('filament-material-error').textContent='名称超出此模板预留宽度，请缩短名称';return;}
+  if(object.filamentMaxWidth&&object.width>object.filamentMaxWidth+.01){object.set(previous);if(oldBudget===undefined)delete object.filamentMaxWidth;$('filament-material-error').textContent=t('名称超出此模板预留宽度，请缩短名称');return;}
   $('filament-material-dialog').close();canvas.requestRenderAll();commit();
 }
 function openFilamentBarcode(object=findFilamentBarcode(canvas.getActiveObject())) {
@@ -306,30 +306,37 @@ function openFilamentBarcode(object=findFilamentBarcode(canvas.getActiveObject()
   $('filament-ean').value=object.filamentBarcode.ean||object.filamentBarcode.previousEan||'';
   const fields=filamentFieldsFor(object);
   for(const key of ['packaging','code']){$('filament-'+key).value=state.identity[key]||'';$('filament-'+key).readOnly=fields.some(item=>item.filamentField===key);}
-  $('filament-identity-summary').textContent=['type','brand','color','weight'].map(key=>`${FILAMENT_FIELD_LABELS[key]}：${state.identity[key]||'缺失'}`).join('　');
-  $('filament-info-preview').textContent=state.mode==='info'?'当前已自动生成资料二维码：\n'+state.payload:state.message;
-  $('filament-ean-confirm').checked=false;$('filament-barcode-error').textContent=state.missing.length?state.message:'';
+  describeFilamentBarcode(state);
+  $('filament-ean-confirm').checked=false;$('filament-barcode-error').textContent=state.missing.length?deviceMessage(state.message):'';
   $('filament-barcode-dialog').showModal();$('filament-ean').focus();
+}
+function describeFilamentBarcode(state) {
+  $('filament-identity-summary').textContent=['type','brand','color','weight'].map(key=>tr('{0}：{1}','{0}: {1}',t(FILAMENT_FIELD_LABELS[key]),state.identity[key]||t('缺失'))).join('　');
+  $('filament-info-preview').textContent=state.mode==='info'?tr('当前已自动生成资料二维码：\n{0}','Info QR code contents:\n{0}',state.payload):deviceMessage(state.message);
 }
 function bindFilamentBarcode() {
   const object=filamentBarcodeTarget;if(!object||filamentLocked(object)||!filamentLeaves(canvas.getObjects()).includes(object))return;
   try {
     const ean=validateEAN13($('filament-ean').value.trim());
-    if(!$('filament-ean-confirm').checked)throw Error('请先核对本标签与原包装商品一致');
-    const current=filamentIdentity(object);if(current.missing.length)throw Error('请恢复商品字段：'+current.missing.join('、'));
+    if(!$('filament-ean-confirm').checked)throw Error(t('请先核对本标签与原包装商品一致'));
+    const current=filamentIdentity(object);if(current.missing.length)throw Error(tr('请恢复商品字段：{0}','Restore the product fields: {0}',current.missing.map(t).join(tr('、',', '))));
     for(const key of ['packaging','code'])current.identity[key]=$('filament-'+key).value.trim();
-    if(Object.values(current.identity).some(value=>value.length>200))throw Error('商品身份的单个字段最多 200 个字符，请缩短后再绑定原包装 EAN');
+    if(Object.values(current.identity).some(value=>value.length>200))throw Error(t('商品身份的单个字段最多 200 个字符，请缩短后再绑定原包装 EAN'));
     object.filamentBarcode={ean,identity:current.identity};$('filament-barcode-dialog').close();commit();canvas.requestRenderAll();
-    try{rememberFilamentEAN(ean,current.identity);}catch{toast('此标签的 EAN 已绑定；本地对应记录未能保存，其他标签仍可使用资料二维码。');}
-  }catch(error){$('filament-barcode-error').textContent=error.message;}
+    try{rememberFilamentEAN(ean,current.identity);}catch{toast(t('此标签的 EAN 已绑定；本地对应记录未能保存，其他标签仍可使用资料二维码。'));}
+  }catch(error){$('filament-barcode-error').textContent=deviceMessage(error.message);}
 }
 function removeFilamentBarcode() {
   const object=findFilamentBarcode(canvas.getActiveObject());if(!object||filamentLocked(object))return;
-  if(!confirm('移除条码组件后，这张标签只打印文字与图形，不再带商品条码。继续？'))return;
-  if(object.group&&object.group.type==='group'){toast('请先解组，再移除条码组件。');return;}
+  if(!confirm(t('移除条码组件后，这张标签只打印文字与图形，不再带商品条码。继续？')))return;
+  if(object.group&&object.group.type==='group'){toast(t('请先解组，再移除条码组件。'));return;}
   canvas.discardActiveObject();canvas.remove(object);canvas.requestRenderAll();commit();
 }
 function initFilamentModules() {
+  window.addEventListener('ui-language-change',()=>{
+    if($('filament-material-dialog').open)renderFilamentMaterials();
+    if($('filament-barcode-dialog').open&&filamentBarcodeTarget)describeFilamentBarcode(filamentBarcodeState(filamentBarcodeTarget,canvas.getObjects()));
+  });
   const search=$('filament-color-search'),names=$('filament-color-names');
   search.onfocus=()=>{
     const active=canvas.getActiveObject();
@@ -359,7 +366,7 @@ function initFilamentModules() {
   canvas.on('text:editing:entered',event=>{if(isFilamentType(event.target))event.target._filamentEditBackup={text:event.target.text,fontSize:event.target.fontSize};if(isFilamentColor(event.target))event.target._filamentColorEditBefore={text:event.target.text,fontSize:event.target.fontSize,lineHeight:event.target.lineHeight,layout:captureFilamentColorLayout(event.target)};});
   canvas.on('text:changed',event=>{
     const object=event.target;
-    if(isFilamentType(object)){fitFilamentType(object);if(object.filamentMaxWidth&&object.width>object.filamentMaxWidth+.01&&object._filamentEditBackup){object.set(object._filamentEditBackup);toast('材料名称超出预留宽度，已恢复；请用“选择耗材类型”填写较短名称。');}}
+    if(isFilamentType(object)){fitFilamentType(object);if(object.filamentMaxWidth&&object.width>object.filamentMaxWidth+.01&&object._filamentEditBackup){object.set(object._filamentEditBackup);toast(t('材料名称超出预留宽度，已恢复；请用“选择耗材类型”填写较短名称。'));}}
     syncFilamentBarcodes(canvas.getObjects(),{notify:true});canvas.requestRenderAll();refreshFilamentProperties();
   });
 }

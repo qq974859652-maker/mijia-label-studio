@@ -31,11 +31,56 @@ const BUILTIN_TEMPLATES = [
   {id:'filament-bambu-reference',name:'拓竹原包装参考',category:'3D打印耗材',caption:'PLA Basic 玉石白 / 原包装条码',length:120,dynamic:false,description:'按用户提供的拓竹 PLA Basic 玉石白原包装样本整理，包含 1 kg 带盘、料号 10100、直径及喷嘴/烘干参数；照片没有购买平台和价格，相关字段保留待填占位。条码复刻原码 6975337031024；更换材料后自动改用资料二维码；只有完整商品身份精确匹配已核对记录时才复用 EAN。'}
 ];
 
+const TEMPLATE_CATALOG_EN = {
+  storage:['Storage bin','Box number / seasonal clothing','A separate number and name for each storage bin.'],
+  cable:['Cable tag','USB-C / work computer','Identify a cable by its connector and device.'],
+  date:['Date label','Fixed date / editable','Starts with today’s date as editable text and stays fixed when printed.'],
+  drawer:['Drawer label','Fine rule / simple category','A minimal label for the front of a drawer.'],
+  archive:['Document archive','File index / two lines','Record a file number, subject and contents.'],
+  parts:['Parts bin','Size / part number / location','Keep the part size beside its number and storage location.'],
+  moving:['Moving box','Box number / room / contents','Edit the box number, destination and packing list separately.'],
+  jar:['Kitchen jar','Rounded frame / centered name','Label a jar with two lines of text inside a fine border.'],
+  'dual-cable':['Fold-over cable tag','Repeated names / fold line','The connector name appears on both ends. Fold at the dotted line.'],
+  ethernet:['Ethernet port','Port ID / endpoints','Identify a network port and show where the cable goes.'],
+  charger:['Charger label','Connector / wattage / use','Replace the sample values with the ratings on your charger.'],
+  opened:['Opened on','Print date / opening record','Stamp the opening date when printing. No expiry date is calculated.'],
+  inspection:['Inspection log','Equipment ID / timestamp','Stamp each copy with its print date and time, down to seconds.'],
+  made:['Made on','Sample name / timestamp','Stamp the print time on a sample or handmade item.'],
+  return:['Return reminder','Due date / 7-day offset','Defaults to seven days after printing. Adjust the offset in time properties.'],
+  asset:['Asset tag','Asset ID / name / location','Place a prominent asset number above the name and location.'],
+  maintenance:['Maintenance log','Service / print date','Record the maintenance performed and the date of printing.'],
+  'item-qr':['Item QR code','ITEM-001 / scan to identify','The example encodes ITEM-001. To change the code, replace it with a new QR code.'],
+  name:['Name tag','Initial / personal belongings','Mark stationery, mugs or tools with a name and initial.'],
+  version:['Document version','Title / version number','Identify a folder by document title, version and status.'],
+  direction:['Direction arrow','Arrow / access direction','Rotate the arrow and edit the text to mark a storage or access direction.'],
+  'filament-spool':['Spool label','Gray PETG / standard spool','Show filament type, color, brand, net weight, purchase price and marketplace.'],
+  'filament-bold':['Large-print spool','White PLA / large type','Large material and color fields make spools easier to identify from a distance.'],
+  'filament-bag':['Filament bag','Black TPU 95A / sealed bag','Show material details above the purchase information on a sealed bag.'],
+  'filament-box':['Filament bin index','Natural ASA / bin index','Keep a prominent material index alongside the color and brand.'],
+  'filament-mini':['Rewound spool','Gold silk PLA / small spool','Record the net weight and total price for this portion of filament.'],
+  'filament-swatch':['Filament swatch','Red ABS / color sample','Identify a sample by color and material, with the sample weight and price.'],
+  'filament-bambu-reference':['Bambu Lab package reference','Jade White PLA Basic / package EAN','Based on the Jade White PLA Basic 1 kg spool, part 10100 and EAN 6975337031024. Includes diameter, nozzle and drying settings from its package.']
+};
+const FILAMENT_LAYER_EN = {'耗材类型':'Material type','耗材品牌':'Brand','耗材颜色':'Color','净重':'Net weight','购入价':'Purchase price','购买平台':'Marketplace','包装形态':'Packaging','材料料号':'Part number','耗材直径':'Diameter','喷嘴温度':'Nozzle temperature','烘干建议':'Drying instructions'};
+function templateLayerName(object) {
+  const name=object.labelName;
+  if(uiLanguage()!=='en'||!name)return name;
+  if(object.filamentField&&Object.hasOwn(FILAMENT_LAYER_EN,name))return FILAMENT_LAYER_EN[name];
+  if(object.filamentBarcode&&name==='耗材商品条码')return 'Filament code';
+  if(object.timeModule&&name==='动态时间')return 'Print time';
+  if(object.type==='i-text'&&name==='固定时间')return 'Fixed time';
+  if(object.isQR&&name==='二维码')return 'QR code';
+  if(object.isQR&&name==='示例二维码 ITEM-001')return 'Sample QR code ITEM-001';
+  if(object.type==='rect'&&name==='收纳编号边框')return 'Box number frame';
+  return name;
+}
+
 function createTemplateDocument(id, at = new Date()) {
   assertFontsReady();
   const template = BUILTIN_TEMPLATES.find(item => item.id === id);
-  if (!template) throw Error('没有找到这个内置模板');
-  if (!(at instanceof Date) || !Number.isFinite(at.getTime())) throw Error('模板日期无效');
+  if (!template) throw Error(tr('没有找到这个内置模板','Built-in template not found.'));
+  if (!(at instanceof Date) || !Number.isFinite(at.getTime())) throw Error(tr('模板日期无效','Invalid template date.'));
+  const boardName = tr(template.name,TEMPLATE_CATALOG_EN[id][0]);
   const width = template.length * 8, objects = [];
   const isFilamentTemplate = template.category === '3D打印耗材';
   const filamentId = isFilamentTemplate ? crypto.randomUUID() : '';
@@ -44,7 +89,7 @@ function createTemplateDocument(id, at = new Date()) {
     const {maxWidth = width - x - 8, ...style} = options;
     const object = new fabric.IText(value, {left:x,top:y,fontFamily:'LabelSans',fontSize:size,fill:'#111111',...style});
     while (object.width > maxWidth && object.fontSize > 12) object.set('fontSize', object.fontSize - 1);
-    if (object.width > maxWidth + .1) throw Error(`模板“${template.name}”文字过长`);
+    if (object.width > maxWidth + .1) throw Error(tr('模板“{0}”文字过长','Text is too long for the “{0}” template.',boardName));
     const field = isFilamentTemplate && (style.filamentField || filamentFields[style.labelName]);
     if (field) {
       object.set({filamentId,filamentField:field});
@@ -306,7 +351,7 @@ function createTemplateDocument(id, at = new Date()) {
   objects.forEach(object => {
     object.setCoords();
     const bounds = object.getBoundingRect(true,true);
-    if (bounds.left < 0 || bounds.top < 0 || bounds.left+bounds.width > width+.01 || bounds.top+bounds.height > 96.01) throw Error(`模板“${template.name}”有对象超出打印区域`);
+    if (bounds.left < 0 || bounds.top < 0 || bounds.left+bounds.width > width+.01 || bounds.top+bounds.height > 96.01) throw Error(tr('模板“{0}”有对象超出打印区域','An object in the “{0}” template exceeds the print area.',boardName));
   });
-  return {format:'mijia-label-studio',version:1,name:template.name,length:template.length,canvas:{version:'5.3.0',background:'#ffffff',objects:objects.map(object=>object.toObject(CUSTOM))}};
+  return {format:'mijia-label-studio',version:1,name:boardName,length:template.length,canvas:{version:'5.3.0',background:'#ffffff',objects:objects.map(object=>object.toObject(CUSTOM))}};
 }
