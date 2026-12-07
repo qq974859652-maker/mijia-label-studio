@@ -1,0 +1,68 @@
+FONT COPYRIGHT NOTICES
+
+The following copyright, name, version and license fields are transcribed unchanged from the bundled original font binaries. Full license texts are supplied alongside this file.
+
+File: SourceHanSansCN-Regular.otf
+Copyright: © 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Family: Source Han Sans CN
+Family: 思源黑体 CN
+Style: Regular
+Version: Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603
+PostScript name: SourceHanSansCN-Regular
+License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
+License URL: http://scripts.sil.org/OFL
+OS/2 weight: 400
+
+File: SourceHanSansCN-Bold.otf
+Copyright: © 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Family: Source Han Sans CN
+Family: 思源黑体 CN
+Style: Bold
+Version: Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603
+PostScript name: SourceHanSansCN-Bold
+License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
+License URL: http://scripts.sil.org/OFL
+OS/2 weight: 700
+
+File: SourceHanSerifCN-Medium.otf
+Copyright: Copyright © 2017 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Family: Source Han Serif CN Medium
+Family: 思源宋体 CN Medium
+Style: Regular
+Version: Version 1.001;PS 1.001;hotconv 16.6.54;makeotf.lib2.5.65590
+PostScript name: SourceHanSerifCN-Medium
+License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
+License URL: http://scripts.sil.org/OFL
+OS/2 weight: 500
+
+File: LXGWWenKai-Regular.ttf
+Copyright: Copyright 2021 LXGW (https://github.com/lxgw/LxgwWenKai)
+Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
+Family: LXGW WenKai
+Family: 霞鹜文楷
+Style: Regular
+Version: Version 1.007;August 24, 2021
+PostScript name: LXGWWenKai-Regular
+License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL
+License URL: https://scripts.sil.org/OFL
+OS/2 weight: 400
+
+File: ResourceHanRoundedCN-Medium.ttf
+Copyright: Copyright © 2018—2019 Cyano Hao. Portions © 2014, 2015, 2018 Adobe (http://www.adobe.com/).
+Family: Resource Han Rounded CN Medium
+Style: Regular
+Version: 0.990
+PostScript name: Resource-Han-Rounded-CN-Medium
+License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
+License URL: http://scripts.sil.org/OFL
+OS/2 weight: 500
+
+File: JetBrains Mono NL-Regular.ttf
+Copyright: Copyright 2020 The JetBrains Mono NL Project Authors (https://github.com/JetBrains/JetBrainsMonoNL)
+Family: JetBrains Mono NL
+Style: Regular
+Version: Version 2.211; ttfautohint (v1.8.3)
+PostScript name: JetBrainsMonoNL-Regular
+License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL
+License URL: https://scripts.sil.org/OFL
+OS/2 weight: 400

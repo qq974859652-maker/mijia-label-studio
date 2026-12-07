@@ -1,0 +1,12 @@
+.runtime/
+.logs/
+__pycache__/
+artifacts/
+.venv/
+*.pyc
+.env
+.env.*
+Thumbs.db
+desktop.ini
+runtime-win64.zip
+runtime-win64.sha256

@@ -1,0 +1,50 @@
+[
+  {
+    "file": "source-han-sans-regular.otf",
+    "name": "思源黑体 Regular",
+    "bytes": 8331636,
+    "sha256": "c0aa89a70f92a820ff95490fea6d472cd19621a71c9a748a4950eb2eafe6438e",
+    "source": "https://github.com/adobe-fonts/source-han-sans",
+    "original_file": "SourceHanSansCN-Regular.otf"
+  },
+  {
+    "file": "source-han-sans-bold.otf",
+    "name": "思源黑体 Bold",
+    "bytes": 8543504,
+    "sha256": "997dd673efde3a7cc7410da3ccde2a729f26dc9e1a81ad659a2d6666d36b7974",
+    "source": "https://github.com/adobe-fonts/source-han-sans",
+    "original_file": "SourceHanSansCN-Bold.otf"
+  },
+  {
+    "file": "source-han-serif-medium.otf",
+    "name": "思源宋体 Medium",
+    "bytes": 11364128,
+    "sha256": "4b6ac7aa749ae3ccb4161e5b133fb2f59712b6f5a1218d358948a81c10d8eed2",
+    "source": "https://github.com/adobe-fonts/source-han-serif",
+    "original_file": "SourceHanSerifCN-Medium.otf"
+  },
+  {
+    "file": "lxgw-wenkai-regular.ttf",
+    "name": "霞鹜文楷 Regular",
+    "bytes": 8403568,
+    "sha256": "c6b0d8108208050b743c341df00fb3585009012362713ef9139d86d885d2fd98",
+    "source": "https://github.com/lxgw/LxgwWenKai",
+    "original_file": "LXGWWenKai-Regular.ttf"
+  },
+  {
+    "file": "resource-han-rounded-medium.ttf",
+    "name": "资源圆体 Medium",
+    "bytes": 14423652,
+    "sha256": "b2ec1727fbc04b70255db6cb71be0eca3b7a7167ef11655059c5576cc920143f",
+    "source": "https://github.com/CyanoHao/Resource-Han-Rounded",
+    "original_file": "ResourceHanRoundedCN-Medium.ttf"
+  },
+  {
+    "file": "jetbrains-mono-regular.ttf",
+    "name": "JetBrains Mono NL Regular",
+    "bytes": 110024,
+    "sha256": "1aba1c0b4cf5b6cce3d2bf69f05341d1d35cb93b385a6e3d8580495beb8b2d43",
+    "source": "https://github.com/JetBrains/JetBrainsMono",
+    "original_file": "JetBrains Mono NL-Regular.ttf"
+  }
+]
