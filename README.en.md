@@ -2,7 +2,9 @@
 
 [简体中文](README.md) · English
 
-Label Studio is an open-source Windows editor for **Bluetooth label printers**. Lay out a label at its actual size, work on several artboards in one project, and check the monochrome preview before you print. It supports 15 mm continuous tape on the Mijia MJBQDYJ1-WC and includes an adapter for 15 × 50 mm gap labels on the original NIIMBOT D110. Once installed, it works offline.
+Label Studio is an open-source Windows editor for **Bluetooth label printers**. Lay out a label at its actual size, work on several artboards in one project, and check the monochrome preview before you print.
+
+It supports 15 mm continuous tape on the Mijia MJBQDYJ1-WC and includes an adapter for 15 × 50 mm gap labels on the original NIIMBOT D110. Once installed, it works offline.
 
 I use a Mijia printer and keep the project on a NAS so I can open it from different PCs. You can also keep the whole folder on one computer. For details of what has been tested on each model, see [Printers and label stock](#printers-and-label-stock).
 
@@ -30,7 +32,7 @@ Scan the QR code in the screenshot to read the six sample fields.
 
 The project home shows a preview, name and artboard count for each project, ordered by the last edit. Choose **Resume latest project**, open another recent project, or choose **+ New project**. You can rename, duplicate, delete or export a project. On first use after upgrading, the editor migrates an older single-label draft into a project and keeps the original draft. If migration fails or the old draft is damaged, it reports the error and preserves the saved data.
 
-![Project home with recent projects, artboard previews, and the New project button](docs/images/en/projects.png)
+![Label Printer Project Management home with recent projects, artboard previews, and the New project button](docs/images/en/projects.png)
 
 Artboards are stacked vertically like strips of tape, aligned on the left and shown at the same zoom. Each keeps its own label length. **Fit** sizes the workspace around the longest artboard. Click an artboard to edit it, use **+ Blank artboard** to start another label, or choose a built-in or saved template to append a new artboard. You can name, duplicate or delete each artboard. Each has its own length settings, layers and undo history for the current session. The project and its artboards have separate names.
 
@@ -155,4 +157,4 @@ The end-to-end protocol test encodes the preview raster, splits and encrypts it,
 
 Label Studio is an independent community project released under the [GNU AGPL-3.0](LICENSE). The Bambu filament color table is adapted from BambuStudio's public configuration and records the [upstream revision and source](static/colors-bambu.js). The bundled third-party libraries and printer driver retain their MIT licenses, and the fonts retain their SIL OFL 1.1 licenses.
 
-<!-- zh-source-sha256: 655683e5534b7e5987a1976e60b0a46b3f7e55c0eca4bcee0d55c0b599b1dea1 -->
+<!-- zh-source-sha256: 23a8ee690ea90e53060488200032658624111c59aedc230d3101b7cf4f5010b8 -->

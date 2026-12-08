@@ -9,7 +9,7 @@ window.EN_UI = {
   '标签工坊': 'Label Studio',
   '你的标签设计工作区': 'Your label workspace',
   '米家 / 精臣 D110 · 本地项目': 'Mijia / NIIMBOT D110 · Local projects',
-  '把想法，整理成标签。': 'Turn your ideas into labels.',
+  '标签打印机项目管理': 'Label Printer Project Management',
   '一个项目，多张画板。继续上次设计，也可以从空白开始。': 'Keep several artboards in one project. Pick up where you left off or start fresh.',
   '继续最近项目': 'Resume latest project',
   '＋ 新建项目': '+ New project',
